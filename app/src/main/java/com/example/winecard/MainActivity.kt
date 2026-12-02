@@ -90,6 +90,7 @@ fun WineCatalogScreen(
                 verticalArrangement = Arrangement.spacedBy(15.dp)
             ) {
                 item(key = "winecard-brand-header") {
+                    val headerGold = WineGold
                     Row(
                         modifier = Modifier.fillMaxWidth().height(112.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -98,7 +99,7 @@ fun WineCatalogScreen(
                         IconButton(onClick = onSettingsClick) {
                             Canvas(Modifier.size(24.dp)) {
                                 val stroke = 1.8.dp.toPx()
-                                val c = WineGold
+                                val c = headerGold
                                 drawLine(c, Offset(size.width * .16f, size.height * .28f), Offset(size.width * .84f, size.height * .28f), strokeWidth = stroke)
                                 drawLine(c, Offset(size.width * .16f, size.height * .50f), Offset(size.width * .84f, size.height * .50f), strokeWidth = stroke)
                                 drawLine(c, Offset(size.width * .16f, size.height * .72f), Offset(size.width * .84f, size.height * .72f), strokeWidth = stroke)
@@ -110,8 +111,8 @@ fun WineCatalogScreen(
                         IconButton(onClick = { searchExpanded = !searchExpanded }) {
                             Canvas(Modifier.size(24.dp)) {
                                 val stroke = 1.8.dp.toPx()
-                                drawCircle(WineGold, radius = size.width * .29f, center = Offset(size.width * .42f, size.height * .42f), style = Stroke(stroke))
-                                drawLine(WineGold, Offset(size.width * .63f, size.height * .63f), Offset(size.width * .88f, size.height * .88f), strokeWidth = stroke)
+                                drawCircle(headerGold, radius = size.width * .29f, center = Offset(size.width * .42f, size.height * .42f), style = Stroke(stroke))
+                                drawLine(headerGold, Offset(size.width * .63f, size.height * .63f), Offset(size.width * .88f, size.height * .88f), strokeWidth = stroke)
                             }
                         }
                     }
@@ -295,9 +296,9 @@ fun WineCatalogScreen(
 
 @Composable
 private fun WineBrandLogo() {
+    val gold = WineGold
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
         Canvas(Modifier.size(width = 36.dp, height = 42.dp)) {
-            val gold = WineGold
             val glass = Path().apply {
                 moveTo(size.width * .25f, size.height * .08f)
                 lineTo(size.width * .75f, size.height * .08f)
@@ -318,14 +319,14 @@ private fun WineBrandLogo() {
             drawPath(wine, Color(0xFF8D1735))
             drawPath(glass, gold, style = Stroke(width = 1.8.dp.toPx()))
         }
-        Text("WineCard", color = WineGold, fontFamily = FontFamily.Serif, fontSize = 27.sp, lineHeight = 29.sp)
+        Text("WineCard", color = gold, fontFamily = FontFamily.Serif, fontSize = 27.sp, lineHeight = 29.sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Canvas(Modifier.width(24.dp).height(8.dp)) {
-                drawLine(WineGold.copy(alpha = .8f), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.dp.toPx())
+                drawLine(gold.copy(alpha = .8f), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.dp.toPx())
             }
-            Text("✦", color = WineGold, fontSize = 10.sp)
+            Text("✦", color = gold, fontSize = 10.sp)
             Canvas(Modifier.width(24.dp).height(8.dp)) {
-                drawLine(WineGold.copy(alpha = .8f), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.dp.toPx())
+                drawLine(gold.copy(alpha = .8f), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.dp.toPx())
             }
         }
     }
