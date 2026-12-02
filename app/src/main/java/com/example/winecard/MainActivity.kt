@@ -54,6 +54,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -414,7 +415,7 @@ private fun EmptyWineResults(onRetry: () -> Unit) {
 }
 
 @Composable
-fun WineCardApp() {
+fun WineCardApp(onCatalogReady: (() -> Unit)? = null) {
     val context = LocalContext.current.applicationContext
     val settings = remember(context) { WineSettingsRepository(context) }
     val storedTheme by settings.themeMode.collectAsState(initial = null)
@@ -447,6 +448,11 @@ fun WineCardApp() {
         val favoriteIds = cellarViewModel.favoriteIds.collectAsState().value
         val entry by navController.currentBackStackEntryAsState()
         val route = entry?.destination?.route
+        val catalogLoaded by remember(catalogViewModel) { derivedStateOf { !catalogViewModel.uiState.isLoading } }
+        val catalogReady = route == "catalog" && storedTheme != null && sortByRating != null && catalogLoaded
+        LaunchedEffect(catalogReady) {
+            if (catalogReady) onCatalogReady?.invoke()
+        }
         val snackbar = remember { SnackbarHostState() }
         LaunchedEffect(route, favoriteIds) {
             if (route?.startsWith("cellar-details/") == true && favoriteIds != null && !cellarViewModel.hasLoadedOrLoading) cellarViewModel.refresh()
@@ -539,11 +545,12 @@ fun WineCardApp() {
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        val onCatalogReady = if (savedInstanceState == null) attachWineSplash(splash) else null
 
         setContent {
-            WineCardApp()
+            WineCardApp(onCatalogReady)
         }
     }
 }
