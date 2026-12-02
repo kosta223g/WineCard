@@ -22,10 +22,10 @@ const val DEFAULT_SORT_BY_RATING = false
 enum class WineThemeMode(val label: String, val description: String) {
     SYSTEM("Системна", "Як у налаштуваннях телефону"),
     LIGHT("Світла", "Кремовий фон і бордові акценти"),
-    DARK("Темна", "Темний бордовий фон і золотисті акценти");
+    DARK("Темна", "Темний фон і ніжні винні акценти");
 
     companion object {
-        fun fromStored(value: String?): WineThemeMode = entries.firstOrNull { it.name == value } ?: DARK
+        fun fromStored(value: String?): WineThemeMode = entries.firstOrNull { it.name == value } ?: SYSTEM
     }
 }
 
