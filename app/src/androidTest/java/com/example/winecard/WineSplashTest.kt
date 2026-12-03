@@ -24,10 +24,20 @@ class WineSplashTest {
                 }
                 val intact = frame(0)
                 assertFalse(intact.sameAs(frame(950)))
-                val covered = frame(1190)
-                assertTrue(covered.sameAs(frame(1200)))
-                val draining = frame(1650)
-                val finished = frame(2100)
+                val cracked = frame(1400)
+                val fragments = frame(1950)
+                assertFalse(cracked.sameAs(fragments))
+                val centerX = width / 2
+                val impactY = height / 2 + 24
+                val background = intact.getPixel(0, 0)
+                assertEquals(background, fragments.getPixel(centerX, impactY))
+                val pouring = frame(2450)
+                assertFalse(background == pouring.getPixel(centerX, impactY))
+                assertEquals(background, pouring.getPixel(0, 0))
+                val covered = frame(3050)
+                assertTrue(covered.sameAs(frame(3250)))
+                val draining = frame(4625)
+                val finished = frame(6000)
                 for (x in listOf(0, width / 2, width - 1)) {
                     for (y in listOf(0, height / 2, height - 1)) {
                         assertEquals(255, Color.alpha(covered.getPixel(x, y)))
@@ -36,6 +46,7 @@ class WineSplashTest {
                     assertEquals(0, Color.alpha(draining.getPixel(x, 0)))
                     assertEquals(255, Color.alpha(draining.getPixel(x, height - 1)))
                 }
+                assertFalse(frame(5750).sameAs(finished))
                 assertTrue(finished.sameAs(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)))
             }
         }

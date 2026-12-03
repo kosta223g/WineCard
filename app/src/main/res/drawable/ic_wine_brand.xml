@@ -1,6 +1,41 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<path android:fillColor="#76283B" android:pathData="M0,0 H108 V108 H0 Z"/>
-<path android:fillColor="#F7F3ED" android:pathData="M47,23 H61 V40 Q61,45 68,51 Q72,55 72,62 V82 Q72,86 68,86 H40 Q36,86 36,82 V62 Q36,55 40,51 Q47,45 47,40 Z"/>
-<path android:fillColor="#B6813F" android:pathData="M47,23 H61 V32 H47 Z M40,61 H68 V77 H40 Z"/>
-<path android:fillColor="#76283B" android:pathData="M46,67 H62 V70 H46 Z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+
+    <path android:fillColor="#76283B" android:pathData="M0,0 H108 V108 H0 Z" />
+    <!-- Glass rim, the wine level at the shoulder and the thick glass heel. -->
+    <path android:fillColor="#F0DDC1"
+        android:pathData="M47,23 H61 V40 Q61,45 68,51 Q72,55 72,62 V82 Q72,86 68,86 H40 Q36,86 36,82 V62 Q36,55 40,51 Q47,45 47,40 Z" />
+    <path android:pathData="M48.5,24.5 H59.5 V40 Q59.5,45.8 67,52 Q70.6,55.8 70.6,62 V81.5 Q70.6,84.4 67.6,84.4 H40.4 Q37.4,84.4 37.4,81.5 V62 Q37.4,55.8 41,52 Q48.5,45.8 48.5,40 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="37" android:startY="60" android:endX="71" android:endY="60" android:type="linear">
+                <item android:offset="0" android:color="#372333" />
+                <item android:offset="0.24" android:color="#926274" />
+                <item android:offset="0.48" android:color="#604353" />
+                <item android:offset="1" android:color="#322232" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#76213B" android:pathData="M40,54 Q47,52 54,54 T68.6,54.5 Q70,57 70,62 V81.5 Q70,83.4 67.5,83.4 H40.5 Q38,83.4 38,81.5 V62 Q38,57.5 40,54 Z" />
+    <path android:strokeColor="#D88795" android:strokeWidth="0.8" android:fillColor="#00000000" android:pathData="M41,54 Q47,52.4 54,54 T67.8,54.7" />
+    <path android:fillColor="#FAE8D5" android:fillAlpha="0.8" android:pathData="M49.7,36 H51 V40.5 Q51,47 43.6,53.6 Q41.7,55.4 41,58.2 L39.5,58.5 Q40.2,54.4 42.6,52.1 Q49.7,45.8 49.7,40 Z" />
+    <path android:fillColor="#F3CCAF" android:fillAlpha="0.62" android:pathData="M39.5,77.9 L41.5,78.3 V81.1 Q41.4,82 43,82.5 Q39.5,82.6 39.5,81 Z M66.8,49.8 Q71.3,54.2 71,61 L69.7,60.5 Q70,54.8 66.8,49.8 Z" />
+    <path android:strokeColor="#C39A84" android:strokeWidth="0.85" android:fillColor="#00000000" android:pathData="M43,82 Q54,84.1 66.3,81.8" />
+
+    <!-- Folded gold foil and its two raised bands. -->
+    <path android:pathData="M47.3,23.3 Q54,22.8 60.7,23.3 V34 Q54,35.1 47.3,34 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="47" android:startY="25" android:endX="61" android:endY="25" android:type="linear" android:startColor="#A86A35" android:centerColor="#F7DCA4" android:endColor="#AE743C" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFF0C8" android:pathData="M48,24 H60 V25.2 H48 Z M48,30.7 Q54,31.6 60,30.7 V31.6 Q54,32.6 48,31.6 Z" />
+    <path android:fillColor="#905831" android:pathData="M47.8,26.2 H60.2 V27.2 H47.8 Z" />
+
+    <!-- Curved paper label, gold rules, and a small bunch of grapes. -->
+    <path android:fillColor="#ECD1A3" android:pathData="M37.5,59.1 Q54,62.1 70.5,59.1 V77.6 Q54,80.6 37.5,77.6 Z" />
+    <path android:fillColor="#FCF0D9" android:pathData="M40,60.6 Q54,62.9 68,60.6 V76.4 Q54,78.8 40,76.4 Z" />
+    <path android:strokeColor="#B68347" android:strokeWidth="0.75" android:fillColor="#00000000" android:pathData="M41,62.1 Q54,64.3 67,62.1 M41,75 Q54,77.2 67,75" />
+    <path android:fillColor="#896838" android:pathData="M53.8,67.1 Q51.4,67.2 49.7,64 Q52.8,63.7 54.1,66.1 Q55.1,63.1 58.6,63.8 Q57.9,66.5 54.9,66.7 L54.6,68 Z" />
+    <path android:fillColor="#76283B" android:pathData="M51.7,66.9 a1.8,1.8 0,1 0,0.01,0 Z M56,66.9 a1.8,1.8 0,1 0,0.01,0 Z M53.9,70.3 a1.8,1.8 0,1 0,0.01,0 Z" />
 </vector>

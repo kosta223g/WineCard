@@ -24,10 +24,15 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-private const val CRACK_MS = 1000
-private const val BURST_MS = 200
-private const val DRAIN_MS = 900
-private const val TOTAL_MS = CRACK_MS + BURST_MS + DRAIN_MS
+private const val CRACK_MS = 1400
+private const val SHARD_LEAD_MS = 650
+private const val POUR_MS = 1000
+private const val COVERED_MS = 200
+private const val DRAIN_MS = 2750
+private const val POUR_START_MS = CRACK_MS + SHARD_LEAD_MS
+private const val COVERED_START_MS = POUR_START_MS + POUR_MS
+private const val DRAIN_START_MS = COVERED_START_MS + COVERED_MS
+private const val TOTAL_MS = DRAIN_START_MS + DRAIN_MS
 private val backdrop = Color.rgb(118, 40, 59) // Starting theme and ic_wine_brand background.
 
 /** The first catalog result and Android's splash handoff may arrive in either order. */
@@ -118,51 +123,66 @@ internal class WineSplashView(
     }
 
     internal fun drawFrame(canvas: Canvas, elapsedMs: Float) {
-        val burst = ((elapsedMs - CRACK_MS) / BURST_MS).coerceIn(0f, 1f)
-        if (burst < 1f) {
-            canvas.drawColor(backdrop)
-            drawBottle(canvas, (elapsedMs / CRACK_MS).coerceAtMost(1f), burst)
-            if (burst > 0f) drawBurst(canvas, burst)
-        } else {
-            drawDrain(canvas, ((elapsedMs - CRACK_MS - BURST_MS) / DRAIN_MS).coerceIn(0f, 1f))
+        when {
+            elapsedMs < COVERED_START_MS -> {
+                canvas.drawColor(backdrop)
+                val cracks = (elapsedMs / CRACK_MS).coerceIn(0f, 1f)
+                // Keep the fragments moving as the wine catches up with them.
+                val spread = ((elapsedMs - CRACK_MS) / (SHARD_LEAD_MS + POUR_MS)).coerceIn(0f, 1f)
+                drawBottle(canvas, cracks, spread)
+                if (elapsedMs > POUR_START_MS) drawBurst(canvas, (elapsedMs - POUR_START_MS) / POUR_MS)
+            }
+            elapsedMs < DRAIN_START_MS -> {
+                liquidPaint()
+                canvas.drawPaint(ink)
+            }
+            else -> drawDrain(canvas, ((elapsedMs - DRAIN_START_MS) / DRAIN_MS).coerceIn(0f, 1f))
         }
     }
 
-    private fun drawBottle(canvas: Canvas, progress: Float, burst: Float) {
+    private fun drawBottle(canvas: Canvas, progress: Float, spread: Float) {
         canvas.save()
         canvas.translate(iconX - iconSide / 2f, iconY - iconSide / 2f)
         canvas.scale(iconSide / 108f, iconSide / 108f)
-        if (burst == 0f) {
+        if (spread == 0f) {
             logo.draw(canvas)
             canvas.clipPath(bottle)
-            for (crack in fractures) {
-                val amount = ((progress - crack.start) / (crack.end - crack.start)).coerceIn(0f, 1f)
-                if (amount <= 0f) continue
-                segment.rewind()
-                crack.measure.getSegment(0f, crack.measure.length * amount, segment, true)
-                ink.shader = null
-                ink.style = Paint.Style.STROKE
-                ink.color = 0xFF592D30.toInt()
-                ink.strokeWidth = crack.weight
-                canvas.drawPath(segment, ink)
-                ink.color = 0xFFFFEEE1.toInt()
-                ink.strokeWidth = crack.weight * 0.3f
-                canvas.drawPath(segment, ink)
-            }
+            drawCracks(canvas, progress)
         } else {
             for (i in shards.indices) {
                 val angle = shardAngles[i]
-                val spread = (32f + i % 3 * 5f) * burst
+                val distance = (32f + i % 3 * 5f) * spread
                 canvas.save()
-                canvas.translate(cos(angle) * spread, sin(angle) * spread + 6f * burst * burst)
-                canvas.rotate((if (i % 2 == 0) 1f else -1f) * 26f * burst, 54f, 65f)
+                canvas.translate(cos(angle) * distance, sin(angle) * distance + 6f * spread * spread)
+                canvas.rotate((if (i % 2 == 0) 1f else -1f) * 26f * spread, 54f, 65f)
                 canvas.clipPath(shards[i])
                 canvas.clipPath(bottle)
                 logo.draw(canvas)
+                drawCracks(canvas, 1f)
                 canvas.restore()
             }
         }
         canvas.restore()
+    }
+
+    private fun drawCracks(canvas: Canvas, progress: Float) {
+        ink.shader = null
+        ink.style = Paint.Style.STROKE
+        for (crack in fractures) {
+            if (progress <= crack.start) continue
+            val line = if (progress >= crack.end) crack.path else {
+                val amount = (progress - crack.start) / (crack.end - crack.start)
+                segment.rewind()
+                crack.measure.getSegment(0f, crack.measure.length * amount, segment, true)
+                segment
+            }
+            ink.color = 0xFF592D30.toInt()
+            ink.strokeWidth = crack.weight
+            canvas.drawPath(line, ink)
+            ink.color = 0xFFFFEEE1.toInt()
+            ink.strokeWidth = crack.weight * 0.42f
+            canvas.drawPath(line, ink)
+        }
     }
 
     private fun liquidPaint() {
@@ -171,16 +191,11 @@ internal class WineSplashView(
         ink.shader = wine
     }
 
-    private fun drawBurst(canvas: Canvas, t: Float) {
+    private fun drawBurst(canvas: Canvas, expansion: Float) {
         val reach = hypot(max(iconX, width - iconX), max(impactY, height - impactY))
         // Every lobe passes the farthest corner before the drain starts.
-        val expansion = (t / 0.8f).coerceAtMost(1f)
         val r = reach * (0.09f * expansion + 1.55f * expansion * expansion)
         liquidPaint()
-        if (expansion == 1f) {
-            canvas.drawPaint(ink)
-            return
-        }
         for (i in 0 until 11) {
             val angle = i * 2.39996f
             val distance = r * (1.14f + 0.19f * sin(i.toFloat()))
@@ -223,7 +238,9 @@ internal class WineSplashView(
             val unit = min(w, h)
             val radius = unit * (0.009f + 0.003f * (i % 3))
             val length = h * variation * (0.07f + 0.032f * (i % 4))
-            val head = edge(dripXs[i]) - h * variation * (0.13f + 0.046f * (i % 3)) + h * t * t * 0.16f
+            // The droplets cling to the glass after the main sheet has passed.
+            val lag = variation * (0.13f + 0.046f * (i % 3)) + t * t * (0.11f + 0.05f * (i % 4))
+            val head = edge(dripXs[i]) - h * lag
             val top = head - length
             shape.rewind()
             shape.moveTo(x, top)
@@ -257,7 +274,8 @@ private fun trace(points: FloatArray) = Path().apply {
     for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
 }
 private class Crack(points: FloatArray, val start: Float, val end: Float, val weight: Float) {
-    val measure = PathMeasure(trace(points), false)
+    val path = trace(points)
+    val measure = PathMeasure(path, false)
 }
 private val fractures = seams.mapIndexed { i, p -> Crack(p, i * 0.042f, 0.68f + i * 0.032f, 0.85f) } +
     branches.mapIndexed { i, p -> Crack(p, 0.52f + i * 0.047f, 0.82f + i * 0.045f, 0.53f) }
